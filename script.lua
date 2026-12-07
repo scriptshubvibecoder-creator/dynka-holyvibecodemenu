@@ -19,6 +19,7 @@ local cfg = {
     spd = false, spdval = 50,
     jmp = false, jmpval = 100,
     wh = false,
+    noclip = false, -- НОВАЯ ФУНКЦИЯ
     
     snow = false,
     snowAmount = 250,
@@ -37,6 +38,7 @@ local locales = {
         title = "дынька", tab_main = "основное", tab_snow = "снег", tab_lang = "языки",
         aim = "аим (hold): [", aim_fov = "аим фов: ", smooth = "плавность: ", part = "часть: ", fov = "фов: ",
         speed = "скорость: ", speed_val = "скорость: ", jump = "прыжок: ", jump_val = "высота: ", wh = "вх: ",
+        noclip = "ноклип: ",
         rejoin = "реджоин", srv_small = "сервер: малый", srv_med = "сервер: средний", srv_large = "сервер: большой",
         snow = "снег: ", snow_amt = "кол-во снега: ", sens = "чувствительность: ", snow_hint = "черпай снизу / тряси в стороны",
         bg_snow = "фон снег: ", bg_amt = "кол-во фона: ", bg_hint = "без коллизий",
@@ -53,6 +55,7 @@ local locales = {
         desc_jump = "Увеличивает высоту прыжка вашего персонажа.",
         desc_jump_val = "Настройка значения высоты прыжка (JumpPower).",
         desc_wh = "Подсвечивает игроков сквозь стены (WallHack).",
+        desc_noclip = "Позволяет проходить сквозь стены (Noclip).",
         desc_rejoin = "Перезайти на текущий сервер.",
         desc_srv_small = "Перейти на сервер с наименьшим количеством игроков.",
         desc_srv_med = "Перейти на сервер со средним онлайном (~15 человек).",
@@ -67,6 +70,7 @@ local locales = {
         title = "dyinka", tab_main = "main", tab_snow = "snow", tab_lang = "langs",
         aim = "aim (hold): [", aim_fov = "aim fov: ", smooth = "smooth: ", part = "part: ", fov = "fov: ",
         speed = "speed: ", speed_val = "speed val: ", jump = "jump: ", jump_val = "jump val: ", wh = "wh: ",
+        noclip = "noclip: ",
         rejoin = "rejoin", srv_small = "server: small", srv_med = "server: medium", srv_large = "server: large",
         snow = "snow: ", snow_amt = "snow amount: ", sens = "shake sens: ", snow_hint = "scoop bottom / shake sideways",
         bg_snow = "bg snow: ", bg_amt = "bg amount: ", bg_hint = "no collisions",
@@ -83,6 +87,7 @@ local locales = {
         desc_jump = "Increases your character's jump height.",
         desc_jump_val = "Set the JumpPower value.",
         desc_wh = "Highlights players through walls (WallHack).",
+        desc_noclip = "Allows you to walk through walls (Noclip).",
         desc_rejoin = "Rejoin the current server.",
         desc_srv_small = "Hop to a server with the fewest players.",
         desc_srv_med = "Hop to a server with medium player count (~15).",
@@ -97,6 +102,7 @@ local locales = {
         title = "динька", tab_main = "основне", tab_snow = "сніг", tab_lang = "мови",
         aim = "аім (hold): [", aim_fov = "аім фов: ", smooth = "плавність: ", part = "частина: ", fov = "фов: ",
         speed = "швидкість: ", speed_val = "швидкість: ", jump = "стрибок: ", jump_val = "висота: ", wh = "вх: ",
+        noclip = "нокліп: ",
         rejoin = "реджоін", srv_small = "сервер: малий", srv_med = "сервер: середній", srv_large = "сервер: великий",
         snow = "сніг: ", snow_amt = "кількість снігу: ", sens = "чутливість: ", snow_hint = "черпай знизу / труси в сторони",
         bg_snow = "фон сніг: ", bg_amt = "кількість фону: ", bg_hint = "без колізій",
@@ -113,6 +119,7 @@ local locales = {
         desc_jump = "Збільшує висоту стрибка вашого персонажа.",
         desc_jump_val = "Налаштування значення висоти стрибка (JumpPower).",
         desc_wh = "Підсвічує гравців крізь стіни (WallHack).",
+        desc_noclip = "Дозволяє проходити крізь стіни (Noclip).",
         desc_rejoin = "Перезайти на поточний сервер.",
         desc_srv_small = "Перейти на сервер з найменшою кількістю гравців.",
         desc_srv_med = "Перейти на сервер із середнім онлайном (~15 осіб).",
@@ -178,7 +185,7 @@ fcStroke.Parent = fovCircle
 
 local main = Instance.new("Frame")
 main.Size = UDim2.new(0, 420, 0, 390)
-main.Position = UDim2.new(0, 15, 0, 50) -- Сдвинуто вниз, чтобы не пряталось под верхней панелью
+main.Position = UDim2.new(0, 15, 0, 50)
 main.BackgroundColor3 = Color3.fromRGB(35, 40, 45)
 main.BorderColor3 = Color3.fromRGB(60, 70, 80)
 main.BorderSizePixel = 1
@@ -726,6 +733,7 @@ local rejoinBtn = btn(page1, 215, 5, 190, L.rejoin, "desc_rejoin")
 local smallBtn = btn(page1, 215, 35, 190, L.srv_small, "desc_srv_small")
 local medBtn = btn(page1, 215, 65, 190, L.srv_med, "desc_srv_med")
 local largeBtn = btn(page1, 215, 95, 190, L.srv_large, "desc_srv_large")
+local noclipBtn = btn(page1, 215, 135, 190, L.noclip .. L.off, "desc_noclip") -- НОВАЯ КНОПКА
 
 -- ================= СТРАНИЦА 2 =================
 local snowBtn = btn(page2, 15, 5, 190, L.snow .. L.off, "desc_snow")
@@ -767,6 +775,7 @@ local function updateLanguage(newLang)
     spdBtn.Text = L.speed .. (cfg.spd and L.on or L.off)
     jmpBtn.Text = L.jump .. (cfg.jmp and L.on or L.off)
     whBtn.Text = L.wh .. (cfg.wh and L.on or L.off)
+    noclipBtn.Text = L.noclip .. (cfg.noclip and L.on or L.off)
     rejoinBtn.Text = L.rejoin
     smallBtn.Text = L.srv_small
     medBtn.Text = L.srv_med
@@ -894,6 +903,12 @@ local function toggleWh()
     end
 end
 
+local function toggleNoclip()
+    cfg.noclip = not cfg.noclip
+    noclipBtn.Text = L.noclip .. (cfg.noclip and L.on or L.off)
+    noclipBtn.BackgroundColor3 = cfg.noclip and Color3.fromRGB(70, 160, 90) or Color3.fromRGB(50, 60, 65)
+end
+
 local function toggleSnow()
     cfg.snow = not cfg.snow
     snowBtn.Text = L.snow .. (cfg.snow and L.on or L.off)
@@ -949,6 +964,7 @@ end
 spdBtn.MouseButton1Click:Connect(toggleSpd)
 jmpBtn.MouseButton1Click:Connect(toggleJmp)
 whBtn.MouseButton1Click:Connect(toggleWh)
+noclipBtn.MouseButton1Click:Connect(toggleNoclip)
 snowBtn.MouseButton1Click:Connect(toggleSnow)
 bgSnowBtn.MouseButton1Click:Connect(toggleBgSnow)
 
@@ -995,6 +1011,8 @@ UIS.InputBegan:Connect(function(i, gp)
         toggleJmp()
     elseif i.KeyCode == Enum.KeyCode.X then
         toggleWh()
+    elseif i.KeyCode == Enum.KeyCode.V then
+        toggleNoclip()
     end
 end)
 
@@ -1039,6 +1057,15 @@ end)
 
 -- ================= ОСНОВНЫЕ ЦИКЛЫ =================
 RunService.RenderStepped:Connect(function()
+    -- ЛОГИКА NOCLIP (Постоянно выключает коллизию)
+    if cfg.noclip and plr.Character then
+        for _, v in ipairs(plr.Character:GetDescendants()) do
+            if v:IsA("BasePart") and v.CanCollide then
+                v.CanCollide = false
+            end
+        end
+    end
+
     if not cfg.active then
         fovCircle.Visible = false
         return
@@ -1314,11 +1341,12 @@ closeBtn.MouseButton1Click:Connect(function()
     if hoverThread then task.cancel(hoverThread) end
     
     cfg.spd = false; cfg.jmp = false; cfg.wh = false; cfg.fovLock = false; 
-    cfg.snow = false; cfg.bgSnow = false
+    cfg.snow = false; cfg.bgSnow = false; cfg.noclip = false;
     
     spdBtn.Text = L.speed .. L.off; spdBtn.BackgroundColor3 = Color3.fromRGB(50, 60, 65)
     jmpBtn.Text = L.jump .. L.off;  jmpBtn.BackgroundColor3 = Color3.fromRGB(50, 60, 65)
     whBtn.Text  = L.wh .. L.off;    whBtn.BackgroundColor3  = Color3.fromRGB(50, 60, 65)
+    noclipBtn.Text = L.noclip .. L.off; noclipBtn.BackgroundColor3 = Color3.fromRGB(50, 60, 65)
     snowBtn.Text = L.snow .. L.off; snowBtn.BackgroundColor3 = Color3.fromRGB(50, 60, 65)
     bgSnowBtn.Text = L.bg_snow .. L.off; bgSnowBtn.BackgroundColor3 = Color3.fromRGB(50, 60, 65)
 
